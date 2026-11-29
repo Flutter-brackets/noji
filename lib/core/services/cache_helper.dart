@@ -5,7 +5,7 @@ abstract final class CacheHelper {
   static SharedPreferences? _preferences;
 
   static Future<void> init() async {
-    _preferences ??= await SharedPreferences.getInstance();
+    _preferences = await SharedPreferences.getInstance();
   }
 
   static bool hasSeenOnboarding() {
@@ -55,6 +55,19 @@ abstract final class CacheHelper {
     await setNotificationPromptCount(getNotificationPromptCount() + 1);
     final int currentMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
     await setLastNotificationPromptTime(currentMs);
+  }
+
+  static String getBarLanguage() {
+    final String? cached =
+        _preferences?.getString(AppConstants.barLanguageCacheKey);
+    return cached == 'en' ? 'en' : 'ar';
+  }
+
+  static Future<bool> setBarLanguage(String language) async {
+    if (language != 'ar' && language != 'en') return false;
+    final SharedPreferences? prefs = _preferences;
+    if (prefs == null) return false;
+    return prefs.setString(AppConstants.barLanguageCacheKey, language);
   }
 
   static Future<bool> clear() async {

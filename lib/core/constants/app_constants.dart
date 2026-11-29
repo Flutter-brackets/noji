@@ -16,4 +16,5 @@ abstract final class AppConstants {
   static const String oneSignalAppId = 'db57a6e7-e85c-4120-ad35-2d4205e18d32';
   static const String notifPromptCountKey = 'notif_prompt_count';
   static const String notifLastPromptTimeKey = 'notif_last_prompt_time';
+  static const String barLanguageCacheKey = 'bar_language';
 }

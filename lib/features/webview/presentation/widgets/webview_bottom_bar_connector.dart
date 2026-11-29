@@ -31,13 +31,14 @@ class _WebviewBottomBarConnectorState extends State<WebviewBottomBarConnector> {
       buildWhen: (p, c) =>
           p.isDrawerOpen != c.isDrawerOpen ||
           p.currentUrl != c.currentUrl ||
-          p.isLoading != c.isLoading,
+          p.isLoading != c.isLoading ||
+          p.barLanguage != c.barLanguage,
       builder: (ctx, s) {
         if (!s.isLoading) _optimisticTab = null;
         final NavTab? computedTab = NavRoutes.getTabFromUrl(s.currentUrl);
         if (computedTab == _optimisticTab) _optimisticTab = null;
         final NavTab? active = _optimisticTab ?? computedTab;
-        final bool isEnglish = NavRoutes.isEnglishUrl(s.currentUrl);
+        final bool isEnglish = s.isEnglish;
         final InAppWebViewController? ctrl =
             widget.controller ?? ctx.read<WebviewCubit>().controller;
 

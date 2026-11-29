@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:noji/features/webview/data/bar_language_helper.dart';
 
 class WebviewState extends Equatable {
   final bool isLoading;
@@ -7,6 +8,7 @@ class WebviewState extends Equatable {
   final String? currentUrl;
   final bool hasLoadedOnce;
   final bool isDrawerOpen;
+  final String barLanguage;
 
   const WebviewState({
     this.isLoading = true,
@@ -15,7 +17,10 @@ class WebviewState extends Equatable {
     this.currentUrl,
     this.hasLoadedOnce = false,
     this.isDrawerOpen = false,
+    this.barLanguage = BarLanguageHelper.defaultLanguage,
   });
+
+  bool get isEnglish => barLanguage == 'en';
 
   WebviewState copyWith({
     bool? isLoading,
@@ -24,6 +29,7 @@ class WebviewState extends Equatable {
     String? currentUrl,
     bool? hasLoadedOnce,
     bool? isDrawerOpen,
+    String? barLanguage,
   }) {
     return WebviewState(
       isLoading: isLoading ?? this.isLoading,
@@ -32,6 +38,7 @@ class WebviewState extends Equatable {
       currentUrl: currentUrl ?? this.currentUrl,
       hasLoadedOnce: hasLoadedOnce ?? this.hasLoadedOnce,
       isDrawerOpen: isDrawerOpen ?? this.isDrawerOpen,
+      barLanguage: barLanguage ?? this.barLanguage,
     );
   }
 
@@ -43,5 +50,6 @@ class WebviewState extends Equatable {
     currentUrl,
     hasLoadedOnce,
     isDrawerOpen,
+    barLanguage,
   ];
 }

@@ -1,9 +1,34 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:noji/features/webview/data/bar_language_helper.dart';
 import 'package:noji/features/webview/data/nav_routes.dart';
 
 abstract final class WebviewNavHelper {
+  static const String _pageLangScript = '''
+(function() {
+  var d = document.documentElement;
+  if (!d) return '';
+  return JSON.stringify({
+    lang: d.lang || d.getAttribute('lang') || '',
+    dir: d.dir || d.getAttribute('dir') || ''
+  });
+})()
+''';
+
+  static Future<({String? lang, String? dir})?> readPageLanguage(
+    InAppWebViewController? controller,
+  ) async {
+    if (controller == null) return null;
+    try {
+      final dynamic res =
+          await controller.evaluateJavascript(source: _pageLangScript);
+      return BarLanguageHelper.parseDomPayload(res);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static void verifyLayout(InAppWebViewController? controller) {
     if (!kDebugMode || controller == null) return;
     controller.evaluateJavascript(source: '''
