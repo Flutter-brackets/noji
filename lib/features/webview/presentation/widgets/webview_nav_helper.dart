@@ -84,4 +84,16 @@ abstract final class WebviewNavHelper {
   static void openUrl(InAppWebViewController? controller, String url) {
     controller?.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
   }
+
+  static void retryLoad(
+    InAppWebViewController? controller,
+    String? failedUrl,
+  ) {
+    if (controller == null) return;
+    if (failedUrl != null && failedUrl.isNotEmpty) {
+      controller.loadUrl(urlRequest: URLRequest(url: WebUri(failedUrl)));
+    } else {
+      controller.reload();
+    }
+  }
 }

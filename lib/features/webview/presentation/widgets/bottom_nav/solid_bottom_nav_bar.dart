@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:noji/core/theme/app_colors.dart';
 import 'package:noji/features/webview/data/nav_routes.dart';
 import 'package:noji/features/webview/presentation/widgets/bottom_nav/nav_bar_style.dart';
 import 'package:noji/features/webview/presentation/widgets/bottom_nav/nav_tab_item.dart';
@@ -48,7 +47,7 @@ class SolidBottomNavBar extends StatelessWidget {
                 curve: Curves.easeInOut,
                 opacity: isDrawerOpen ? 0.0 : 1.0,
                 child: Container(
-                  color: AppColors.softCream,
+                  color: style.stripColor,
                   padding: EdgeInsets.only(
                     left: leftInset,
                     right: rightInset,

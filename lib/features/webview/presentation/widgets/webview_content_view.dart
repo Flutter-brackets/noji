@@ -79,8 +79,9 @@ class _WebviewContentViewState extends State<WebviewContentView> {
                     },
                     onLoadStop: _onLoadStop,
                     onRetry: () {
+                      final String? target = cubit.state.failedUrl;
                       cubit.setOffline(false);
-                      _controller?.reload();
+                      WebviewNavHelper.retryLoad(_controller, target);
                     },
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:noji/core/theme/app_colors.dart';
 
 class NavBarStyle {
+  final Color stripColor;
   final Color backgroundColor;
   final Border? border;
   final List<BoxShadow> shadows;
@@ -12,6 +13,7 @@ class NavBarStyle {
   final Color indicatorLineColor;
 
   const NavBarStyle({
+    required this.stripColor,
     required this.backgroundColor,
     this.border,
     required this.shadows,
@@ -25,6 +27,7 @@ class NavBarStyle {
   static const NavBarStyle current = softGreen;
 
   static const NavBarStyle softGreen = NavBarStyle(
+    stripColor: Color(0xFFFFFFFF),
     backgroundColor: Color(0xFF0A4641),
     border: null,
     shadows: <BoxShadow>[
@@ -38,6 +41,7 @@ class NavBarStyle {
   );
 
   static const NavBarStyle cream = NavBarStyle(
+    stripColor: Color(0xFFFFFFFF),
     backgroundColor: Color(0xFFF1ECE4),
     border: Border.fromBorderSide(
       BorderSide(color: Color(0xFFE4DCCF), width: 1.0),
@@ -53,6 +57,7 @@ class NavBarStyle {
   );
 
   static const NavBarStyle emerald = NavBarStyle(
+    stripColor: Color(0xFFFFFFFF),
     backgroundColor: Color(0xFF0C4A3E),
     border: Border.fromBorderSide(
       BorderSide(color: Color(0x59D4A373), width: 1.0),

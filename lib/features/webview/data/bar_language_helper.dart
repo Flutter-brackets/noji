@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+typedef StoreLangReader = Future<({String? lang, String? dir})?> Function(
+  String url,
+);
+
 abstract final class BarLanguageHelper {
   static const String defaultLanguage = 'ar';
   static const String storeHost = 'nojiksa.com';
@@ -41,14 +45,33 @@ abstract final class BarLanguageHelper {
       if (trimmed.isEmpty) return null;
       try {
         final dynamic decoded = jsonDecode(trimmed);
-        if (decoded is Map || decoded is String) {
-          return parseDomPayload(decoded);
-        }
+        if (decoded is Map || decoded is String) return parseDomPayload(decoded);
       } on FormatException {
         return (lang: trimmed, dir: null);
       }
       return (lang: trimmed, dir: null);
     }
     return null;
+  }
+}
+
+class BarLanguageTracker {
+  final StoreLangReader? reader;
+  int _token = 0;
+  BarLanguageTracker({this.reader});
+
+  Future<String?> syncFromPage(
+    String? url, {
+    required String currentLang,
+    required Future<({String? lang, String? dir})?> Function() fallback,
+  }) async {
+    if (!BarLanguageHelper.isStoreHost(url)) return null;
+    final int token = ++_token;
+    final ({String? lang, String? dir})? dom =
+        reader != null ? await reader!(url!) : await fallback();
+    if (token != _token || dom == null) return null;
+    final String? next = BarLanguageHelper.resolve(lang: dom.lang, dir: dom.dir);
+    if (next == null || next == currentLang) return null;
+    return next;
   }
 }

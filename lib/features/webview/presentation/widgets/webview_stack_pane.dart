@@ -28,7 +28,12 @@ class WebviewStackPane extends StatelessWidget {
             onLoadStart: cubit.onLoadStart,
             onLoadStop: onLoadStop,
             onUpdateVisitedHistory: cubit.updateUrl,
-            onReceivedError: () => cubit.setOffline(true),
+            onReceivedError: (req, err) => cubit.handleReceivedError(
+              url: req.url.toString(),
+              isForMainFrame: req.isForMainFrame,
+              errorType: err.type,
+              description: err.description,
+            ),
             onDrawerChanged: cubit.setDrawerOpen,
           ),
         ),

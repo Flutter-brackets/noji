@@ -5,6 +5,7 @@ import 'package:noji/core/constants/app_constants.dart';
 import 'package:noji/core/services/onesignal_service.dart';
 import 'package:noji/core/theme/app_colors.dart';
 import 'package:noji/features/webview/data/dom/dom_cleaner_script.dart';
+import 'package:noji/features/webview/data/offline_error_policy.dart';
 import 'package:noji/features/webview/data/url_handler_service.dart';
 import 'package:noji/features/webview/data/webview_prewarmer.dart';
 import 'package:noji/features/webview/data/webview_settings.dart';
@@ -13,7 +14,7 @@ import 'package:noji/features/webview/data/webview_timing.dart';
 class WebviewBrowserPane extends StatefulWidget {
   final ValueChanged<InAppWebViewController> onControllerCreated;
   final ValueChanged<String?> onLoadStart, onLoadStop, onUpdateVisitedHistory;
-  final VoidCallback onReceivedError;
+  final void Function(WebResourceRequest, WebResourceError) onReceivedError;
   final ValueChanged<bool> onDrawerChanged;
 
   const WebviewBrowserPane({
@@ -89,17 +90,15 @@ class _WebviewBrowserPaneState extends State<WebviewBrowserPane> {
       onUpdateVisitedHistory: (_, u, _) {
         widget.onUpdateVisitedHistory(u?.toString());
       },
-      onReceivedError: (_, _, _) {
+      onReceivedError: (_, WebResourceRequest req, WebResourceError err) {
         _pullController.endRefreshing();
-        widget.onReceivedError();
+        widget.onReceivedError(req, err);
       },
-      shouldOverrideUrlLoading: (_, action) async {
-        final String? url = action.request.url?.toString();
-        if (url == null) return NavigationActionPolicy.ALLOW;
-        return await UrlHandlerService.handleUrl(url)
-            ? NavigationActionPolicy.ALLOW
-            : NavigationActionPolicy.CANCEL;
+      onReceivedHttpError: (_, WebResourceRequest req, WebResourceResponse res) {
+        OfflineErrorPolicy.logHttpError(req, res);
       },
+      shouldOverrideUrlLoading: (_, action) =>
+          UrlHandlerService.resolvePolicy(action),
     );
   }
 }

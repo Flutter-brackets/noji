@@ -9,6 +9,7 @@ class WebviewState extends Equatable {
   final bool hasLoadedOnce;
   final bool isDrawerOpen;
   final String barLanguage;
+  final String? failedUrl;
 
   const WebviewState({
     this.isLoading = true,
@@ -18,6 +19,7 @@ class WebviewState extends Equatable {
     this.hasLoadedOnce = false,
     this.isDrawerOpen = false,
     this.barLanguage = BarLanguageHelper.defaultLanguage,
+    this.failedUrl,
   });
 
   bool get isEnglish => barLanguage == 'en';
@@ -30,6 +32,8 @@ class WebviewState extends Equatable {
     bool? hasLoadedOnce,
     bool? isDrawerOpen,
     String? barLanguage,
+    String? failedUrl,
+    bool clearFailedUrl = false,
   }) {
     return WebviewState(
       isLoading: isLoading ?? this.isLoading,
@@ -39,6 +43,7 @@ class WebviewState extends Equatable {
       hasLoadedOnce: hasLoadedOnce ?? this.hasLoadedOnce,
       isDrawerOpen: isDrawerOpen ?? this.isDrawerOpen,
       barLanguage: barLanguage ?? this.barLanguage,
+      failedUrl: clearFailedUrl ? null : (failedUrl ?? this.failedUrl),
     );
   }
 
@@ -51,5 +56,6 @@ class WebviewState extends Equatable {
     hasLoadedOnce,
     isDrawerOpen,
     barLanguage,
+    failedUrl,
   ];
 }
