@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
@@ -32,9 +34,9 @@
 			<string>https</string>
 		</array>
 		<key>NSCameraUsageDescription</key>
-		<string>يحتاج تطبيق نوجي إلى الوصول للكاميرا لالتقاط وإرفاق الصور عند الحاجة.</string>
+		<string>يحتاج تطبيق نوجي إلى الوصول للكاميرا لالتقاط وإرفاق الصور في تقييمات المنتجات أو رسائل دعم العملاء.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>يحتاج تطبيق نوجي إلى الوصول لمعرض الصور لاختيار وإرفاق الصور عند الحاجة.</string>
+		<string>يحتاج تطبيق نوجي إلى الوصول لمعرض الصور لاختيار وإرفاق الصور في تقييمات المنتجات أو استفسارات الطلبات.</string>
 		<key>UIBackgroundModes</key>
 		<array>
 			<string>remote-notification</string>
