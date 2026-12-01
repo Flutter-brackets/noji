@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:noji/core/constants/app_constants.dart';
+import 'package:noji/features/webview/data/webview_diagnostics.dart';
 
 abstract final class OfflineErrorPolicy {
   static final Set<WebResourceErrorType> _networkTypes = <WebResourceErrorType>{
@@ -41,6 +43,9 @@ abstract final class OfflineErrorPolicy {
     WebResourceRequest request,
     WebResourceResponse errorResponse,
   ) {
+    if (AppConstants.enableDiagnostics) {
+      WebviewDiagnostics.recordHttpError(request, errorResponse);
+    }
     logDebug(
       'onReceivedHttpError url=${request.url} '
       'isForMainFrame=${request.isForMainFrame} '
@@ -55,6 +60,9 @@ abstract final class OfflineErrorPolicy {
     required WebResourceErrorType? errorType,
     String? description,
   }) {
+    if (AppConstants.enableDiagnostics) {
+      WebviewDiagnostics.recordError(url, isForMainFrame, errorType, description);
+    }
     final bool decision = _classify(url, isForMainFrame, errorType, description);
     logDebug(
       'onReceivedError url=$url isForMainFrame=$isForMainFrame '

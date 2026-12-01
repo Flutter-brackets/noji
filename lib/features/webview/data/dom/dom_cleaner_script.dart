@@ -5,8 +5,10 @@ import 'package:noji/features/webview/data/dom/dom_cleaner_css.dart';
 
 abstract final class DomCleanerScript {
   static final UserScript startScript = UserScript(
+    forMainFrameOnly: true,
     source: '''
 (function() {
+  if (window.self !== window.top) return;
   if (document.documentElement) {
     document.documentElement.classList.add('noji-app');
   }
@@ -27,8 +29,10 @@ abstract final class DomCleanerScript {
   );
 
   static final UserScript endScript = UserScript(
+    forMainFrameOnly: true,
     source: '''
 (function() {
+  if (window.self !== window.top) return;
   var bannerSel = ['.announcement-bar', '.marquee-mode', '[class*="announcement-bar"]'];
   function removeBanners() {
     for (var i = 0; i < bannerSel.length; i++) {

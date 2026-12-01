@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:noji/core/constants/app_constants.dart';
 import 'package:noji/features/webview/data/nav_routes.dart';
 import 'package:noji/features/webview/presentation/cubit/webview_cubit.dart';
 import 'package:noji/features/webview/presentation/cubit/webview_state.dart';
 import 'package:noji/features/webview/presentation/widgets/bottom_nav/solid_bottom_nav_bar.dart';
+import 'package:noji/features/webview/presentation/widgets/diagnostics_dialog.dart';
 import 'package:noji/features/webview/presentation/widgets/webview_nav_helper.dart';
 
 class WebviewBottomBarConnector extends StatefulWidget {
@@ -45,6 +47,9 @@ class _WebviewBottomBarConnectorState extends State<WebviewBottomBarConnector> {
         return SolidBottomNavBar(
           activeTab: active,
           isEnglish: isEnglish,
+          onAccountLongHold: AppConstants.enableDiagnostics
+              ? () => DiagnosticsDialog.show(ctx)
+              : null,
           onTabSelected: (t) {
             setState(() => _optimisticTab = t);
             WebviewNavHelper.handleTabTap(

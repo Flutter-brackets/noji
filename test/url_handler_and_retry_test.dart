@@ -50,6 +50,13 @@ void main() {
       expect(await UrlHandlerService.handleUrl('https://zid.sa.evil.com/'), isFalse);
       expect(
         await UrlHandlerService.resolvePolicy(NavigationAction(
+          request: URLRequest(url: WebUri('https://wa.me/966500000000')),
+          isForMainFrame: true,
+        )),
+        NavigationActionPolicy.CANCEL,
+      );
+      expect(
+        await UrlHandlerService.resolvePolicy(NavigationAction(
           request: URLRequest(url: WebUri('https://challenges.cloudflare.com/turnstile')),
           isForMainFrame: false,
         )),

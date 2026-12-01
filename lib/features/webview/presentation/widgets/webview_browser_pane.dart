@@ -7,6 +7,7 @@ import 'package:noji/core/theme/app_colors.dart';
 import 'package:noji/features/webview/data/dom/dom_cleaner_script.dart';
 import 'package:noji/features/webview/data/offline_error_policy.dart';
 import 'package:noji/features/webview/data/url_handler_service.dart';
+import 'package:noji/features/webview/data/webview_diagnostics.dart';
 import 'package:noji/features/webview/data/webview_prewarmer.dart';
 import 'package:noji/features/webview/data/webview_settings.dart';
 import 'package:noji/features/webview/data/webview_timing.dart';
@@ -45,7 +46,8 @@ class _WebviewBrowserPaneState extends State<WebviewBrowserPane> {
           _controller?.reload();
         } else {
           _controller?.loadUrl(
-              urlRequest: URLRequest(url: await _controller?.getUrl()));
+            urlRequest: URLRequest(url: await _controller?.getUrl()),
+          );
         }
       },
     );
@@ -53,10 +55,8 @@ class _WebviewBrowserPaneState extends State<WebviewBrowserPane> {
 
   @override
   Widget build(BuildContext context) {
-    final String target =
-        OneSignalService.consumePendingUrl() ?? AppConstants.baseUrl;
+    final String target = OneSignalService.consumePendingUrl() ?? AppConstants.baseUrl;
     final bool hasCold = target != AppConstants.baseUrl;
-
     return InAppWebView(
       keepAlive: hasCold ? null : WebviewPrewarmer.activeKeepAlive,
       initialUrlRequest: URLRequest(
@@ -71,10 +71,10 @@ class _WebviewBrowserPaneState extends State<WebviewBrowserPane> {
       onWebViewCreated: (InAppWebViewController c) {
         _controller = c;
         WebviewPrewarmer.disposeHeadless();
+        if (AppConstants.enableDiagnostics) WebviewDiagnostics.attachController(c);
         c.addJavaScriptHandler(
           handlerName: 'navDrawer',
-          callback: (args) =>
-              widget.onDrawerChanged(args.isNotEmpty && args.first == true),
+          callback: (args) => widget.onDrawerChanged(args.isNotEmpty && args.first == true),
         );
         widget.onControllerCreated(c);
       },
@@ -87,18 +87,19 @@ class _WebviewBrowserPaneState extends State<WebviewBrowserPane> {
         _pullController.endRefreshing();
         widget.onLoadStop(u?.toString());
       },
-      onUpdateVisitedHistory: (_, u, _) {
-        widget.onUpdateVisitedHistory(u?.toString());
-      },
-      onReceivedError: (_, WebResourceRequest req, WebResourceError err) {
+      onUpdateVisitedHistory: (_, u, _) => widget.onUpdateVisitedHistory(u?.toString()),
+      onReceivedError: (_, req, err) {
         _pullController.endRefreshing();
         widget.onReceivedError(req, err);
       },
-      onReceivedHttpError: (_, WebResourceRequest req, WebResourceResponse res) {
-        OfflineErrorPolicy.logHttpError(req, res);
-      },
-      shouldOverrideUrlLoading: (_, action) =>
-          UrlHandlerService.resolvePolicy(action),
+      onReceivedHttpError: (_, req, res) => OfflineErrorPolicy.logHttpError(req, res),
+      shouldOverrideUrlLoading: (_, action) => UrlHandlerService.resolvePolicy(action),
+      onCreateWindow: defaultTargetPlatform == TargetPlatform.iOS
+          ? UrlHandlerService.handleCreateWindow
+          : null,
+      onConsoleMessage: AppConstants.enableDiagnostics
+          ? (_, msg) => WebviewDiagnostics.recordConsole(msg)
+          : null,
     );
   }
 }

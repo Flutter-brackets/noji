@@ -17,4 +17,8 @@ abstract final class AppConstants {
   static const String notifPromptCountKey = 'notif_prompt_count';
   static const String notifLastPromptTimeKey = 'notif_last_prompt_time';
   static const String barLanguageCacheKey = 'bar_language';
+  static const bool enableDiagnostics =
+      bool.fromEnvironment('ENABLE_DIAGNOSTICS');
+  static const String appVersion = '1.0.0';
+  static const String buildNumber = '2';
 }

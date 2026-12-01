@@ -5,15 +5,18 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:noji/core/services/cache_helper.dart';
 import 'package:noji/features/webview/data/bar_language_helper.dart';
 import 'package:noji/features/webview/data/connectivity_guard.dart';
+import 'package:noji/features/webview/presentation/cubit/webview_offline_delegate.dart';
 import 'package:noji/features/webview/presentation/cubit/webview_state.dart';
 import 'package:noji/features/webview/presentation/widgets/webview_nav_helper.dart';
 
-export 'package:noji/features/webview/data/bar_language_helper.dart' show StoreLangReader;
+export 'package:noji/features/webview/data/bar_language_helper.dart'
+    show StoreLangReader;
 
 class WebviewCubit extends Cubit<WebviewState> {
   late final BarLanguageTracker _langTracker;
-  late final ConnectivityGuard _guard;
+  late final WebviewOfflineDelegate _offline;
   InAppWebViewController? _controller;
+  bool _isTablet = false;
 
   WebviewCubit({
     Connectivity? connectivity,
@@ -22,28 +25,28 @@ class WebviewCubit extends Cubit<WebviewState> {
     Duration connectivityDebounce = const Duration(milliseconds: 1500),
   }) : super(WebviewState(barLanguage: CacheHelper.getBarLanguage())) {
     _langTracker = BarLanguageTracker(reader: readStoreLanguage);
-    _guard = ConnectivityGuard(
+    _offline = WebviewOfflineDelegate(
       connectivity: connectivity,
       reachabilityProbe: reachabilityProbe,
       debounce: connectivityDebounce,
-      onOnline: () {
-        _setCacheMode(CacheMode.LOAD_DEFAULT);
-        if (state.isOffline) emit(state.copyWith(isOffline: false, clearFailedUrl: true));
-      },
-      onConfirmedOffline: () {
-        if (isClosed) return;
-        _setCacheMode(CacheMode.LOAD_CACHE_ELSE_NETWORK);
-        emit(state.copyWith(isOffline: true, isLoading: false, failedUrl: state.failedUrl ?? state.currentUrl));
+      controller: () => _controller,
+      isTablet: () => _isTablet,
+      getState: () => state,
+      emit: (WebviewState next) {
+        if (!isClosed) emit(next);
       },
     );
   }
 
-  void attachController(InAppWebViewController? c) => _controller = c;
+  void attachController(InAppWebViewController? c, {bool isTablet = false}) {
+    _controller = c;
+    _isTablet = isTablet;
+  }
+
   InAppWebViewController? get controller => _controller;
-  void _setCacheMode(CacheMode m) => _controller?.setSettings(settings: InAppWebViewSettings(cacheMode: m));
 
   void onLoadStart(String? url) {
-    _guard.resetPending();
+    _offline.resetPending();
     emit(state.copyWith(
       isLoading: true, currentUrl: url, isOffline: false, isDrawerOpen: false, clearFailedUrl: true,
     ));
@@ -58,7 +61,9 @@ class WebviewCubit extends Cubit<WebviewState> {
   }
 
   Future<void> applyPageLanguage({required String? url, String? lang, String? dir}) async {
-    if (BarLanguageHelper.isStoreHost(url)) await _commitLang(BarLanguageHelper.resolve(lang: lang, dir: dir));
+    if (BarLanguageHelper.isStoreHost(url)) {
+      await _commitLang(BarLanguageHelper.resolve(lang: lang, dir: dir));
+    }
   }
 
   Future<void> _commitLang(String? next) async {
@@ -68,12 +73,13 @@ class WebviewCubit extends Cubit<WebviewState> {
   }
 
   Future<void> handleReceivedError({
-    required String? url, required bool? isForMainFrame,
-    required WebResourceErrorType? errorType, String? description,
+    required String? url,
+    required bool? isForMainFrame,
+    required WebResourceErrorType? errorType,
+    String? description,
   }) async {
-    final ErrorDecision decision = await _guard.evaluateWebError(
-      url: url, isForMainFrame: isForMainFrame,
-      errorType: errorType, description: description,
+    final ErrorDecision decision = await _offline.evaluateWebError(
+      url: url, isForMainFrame: isForMainFrame, errorType: errorType, description: description,
     );
     if (isClosed || decision == ErrorDecision.ignore) return;
     if (decision == ErrorDecision.keepOnline) {
@@ -85,7 +91,7 @@ class WebviewCubit extends Cubit<WebviewState> {
   }
 
   void setOffline(bool offline) {
-    if (!offline) _guard.resetPending();
+    if (!offline) _offline.resetPending();
     emit(state.copyWith(isOffline: offline, isLoading: false, clearFailedUrl: !offline));
   }
 
@@ -97,7 +103,7 @@ class WebviewCubit extends Cubit<WebviewState> {
 
   @override
   Future<void> close() async {
-    await _guard.dispose();
+    await _offline.dispose();
     return super.close();
   }
 }

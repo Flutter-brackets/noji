@@ -10,6 +10,7 @@ class SolidBottomNavBar extends StatelessWidget {
     required this.onTabSelected,
     required this.isDrawerOpen,
     required this.bottomInset,
+    this.onAccountLongHold,
     this.isEnglish = false,
     this.style = NavBarStyle.current,
     super.key,
@@ -17,6 +18,7 @@ class SolidBottomNavBar extends StatelessWidget {
 
   final NavTab? activeTab;
   final ValueChanged<NavTab> onTabSelected;
+  final VoidCallback? onAccountLongHold;
   final bool isDrawerOpen;
   final double bottomInset;
   final bool isEnglish;
@@ -75,6 +77,9 @@ class SolidBottomNavBar extends StatelessWidget {
                                   tab: tab,
                                   isActive: activeTab == tab,
                                   isEnglish: isEnglish,
+                                  onLongHold: tab == NavTab.account
+                                      ? onAccountLongHold
+                                      : null,
                                   onTap: () => onTabSelected(tab),
                                   style: style,
                                 ),

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:noji/core/constants/app_constants.dart';
 import 'package:noji/features/webview/data/dom/dom_cleaner_script.dart';
+import 'package:noji/features/webview/data/webview_diagnostics.dart';
 import 'package:noji/features/webview/data/webview_settings.dart';
 
 abstract final class WebviewPrewarmer {
@@ -27,6 +28,11 @@ abstract final class WebviewPrewarmer {
         ),
         initialSettings: WebviewSettings.defaultSettings,
         initialUserScripts: DomCleanerScript.userScripts,
+        onWebViewCreated: (InAppWebViewController c) {
+          if (AppConstants.enableDiagnostics) {
+            WebviewDiagnostics.attachController(c);
+          }
+        },
         onLoadStop: (_, WebUri? url) {
           if (kDebugMode) debugPrint('[Noji Prewarmer] Prewarm ready: $url');
         },

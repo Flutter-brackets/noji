@@ -75,7 +75,10 @@ class _WebviewContentViewState extends State<WebviewContentView> {
                     cubit: cubit,
                     onControllerCreated: (c) {
                       setState(() => _controller = c);
-                      cubit.attachController(c);
+                      cubit.attachController(
+                        c,
+                        isTablet: MediaQuery.sizeOf(context).shortestSide >= 600.0,
+                      );
                     },
                     onLoadStop: _onLoadStop,
                     onRetry: () {
